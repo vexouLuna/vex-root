@@ -94,7 +94,7 @@ async function forget(): Promise<void> {
       <VxPageHead title="Profile" />
 
       <VxCallout v-if="forgotten" tone="ok" title="You're forgotten">
-        Your vexoul.net sign-in, sessions, watch progress, saved presets and uploaded files are deleted, and we asked Twitch to drop the
+        Your vexoul.net sign-in, sessions, watch progress, saved presets, uploaded files, likes and comments are deleted, and we asked Twitch to drop the
         connection (you can also remove it under Connections in your Twitch settings). Signing in again
         starts a new, empty account.
       </VxCallout>
@@ -175,8 +175,9 @@ async function forget(): Promise<void> {
             <div>
               <h2>Forget me</h2>
               <p class="vx-muted">
-                Deletes your vexoul.net sign-in, sessions, watch progress, saved presets and uploaded files, and disconnects Twitch. Chat logs
-                and anything the doomtp bot keeps are not affected.
+                Deletes your vexoul.net sign-in, sessions, watch progress, saved presets, uploaded files, likes and comments, and disconnects
+                Twitch. Chat logs and anything the doomtp bot or another site keeps are not affected. The
+                <a href="/privacy.html">privacy policy</a> has the details.
               </p>
             </div>
             <VxButton variant="danger" @click="forgetting = true">Forget me</VxButton>
@@ -227,6 +228,7 @@ async function forget(): Promise<void> {
 .row + .row { border-top: 1px solid var(--vx-line); }
 .row h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
 .row p { margin: 0; font-size: 13px; line-height: 1.5; }
+.row p a { color: var(--vx-accent); }
 .row > :deep(.vx-btn) { flex: none; }
 .files { list-style: none; margin: 0; padding: 0 0 12px; display: grid; gap: 4px; }
 .files li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; }
