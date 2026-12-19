@@ -21,11 +21,13 @@ const shop = siteInfo('shop')
 const status = siteInfo('status')
 const dtp = siteInfo('dtp')
 const keekivods = siteInfo('keekivods')
+const cats = siteInfo('cats')
 
 export const TWITCH_LINK: SiteLink = { name: 'Twitch', icon: 'twitch', handle: `ttv/${TWITCH_CHANNEL}`, href: TWITCH_URL }
 export const VODS_LINK: SiteLink = { name: 'VODs', icon: 'vexoul-vods', handle: vods.host, href: vods.href, site: 'vods' }
 export const STATUS_LINK: SiteLink = { name: 'Status', icon: 'vexoul-status', handle: status.host, href: status.href, site: 'status' }
 export const DTP_LINK: SiteLink = { name: 'DoomTP Bot', icon: 'vexoul-dtp', handle: dtp.host, href: dtp.href, site: 'dtp' }
+export const CATS_LINK: SiteLink = { name: 'Cat pictures', icon: 'vexoul-felons', handle: cats.host, href: cats.href, site: 'cats' }
 /** Friends' sites on vexoul.net. */
 export const KEEKIVODS_LINK: SiteLink = { name: 'keeki_dechu VODs', handle: keekivods.host, href: keekivods.href, site: 'keekivods' }
 export const SHOP_LINK: SiteLink = { name: 'Shop', icon: 'vexoul-shop', handle: shop.host, href: shop.href, site: 'shop' }
@@ -75,6 +77,10 @@ export const LINK_GROUPS: LinkGroup[] = [
       SHOP_LINK,
       { name: 'Throne', icon: 'throne', handle: 'throne/vexouluna', href: 'https://throne.com/vexouluna' },
     ],
+  },
+  {
+    title: 'Personal',
+    links: [CATS_LINK],
   },
   {
     title: 'Friends',
