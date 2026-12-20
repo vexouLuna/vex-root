@@ -8,6 +8,7 @@ import { useFiles } from '@/lib/files'
 const account = useAccount()
 const user = account.user
 const since = ref<string | null>(null) // /v2/me's created_at: the account's user type doesn't carry it
+const admin = ref(false) // may use /permissions; from the same answer
 const busy = ref<'everywhere' | 'progress' | 'forget' | null>(null)
 const notice = ref<{ tone: 'ok' | 'error'; text: string } | null>(null)
 const clearing = ref(false)
@@ -24,11 +25,14 @@ watch(
   user,
   async (u) => {
     since.value = null
+    admin.value = false
     if (!u) return
     try {
       const res = await account.request('/v2/me', { headers: { Accept: 'application/json' } })
-      const created = res.ok ? (await res.json()).created_at : null
-      if (typeof created === 'string') since.value = memberSince(created)
+      if (!res.ok) return
+      const me = await res.json()
+      if (typeof me.created_at === 'string') since.value = memberSince(me.created_at)
+      admin.value = me.admin === true
     } catch {
       // "Member since" is a nicety: leave it out
     }
@@ -124,6 +128,16 @@ async function forget(): Promise<void> {
             Your name, picture and colour come from Twitch. Change them in your
             <a href="https://www.twitch.tv/settings/profile" target="_blank" rel="noopener">Twitch settings</a>.
           </p>
+        </section>
+
+        <section v-if="admin" class="rows vx-panel">
+          <div class="row">
+            <div>
+              <h2>Permissions</h2>
+              <p class="vx-muted">Who may do what on every vexoul.net site.</p>
+            </div>
+            <VxButton href="/permissions">Permissions</VxButton>
+          </div>
         </section>
 
         <section class="rows vx-panel">

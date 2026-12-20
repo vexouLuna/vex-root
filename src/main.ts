@@ -14,6 +14,7 @@ const router = createRouter({
   routes: [
     { path: '/', component: () => import('./pages/LandingPage.vue'), meta: { title: 'Links' } },
     { path: '/account', component: () => import('./pages/AccountPage.vue'), meta: { title: 'Profile' } },
+    { path: '/permissions', component: () => import('./pages/PermissionsPage.vue'), meta: { title: 'Permissions' } },
     { path: '/obs_sources', component: () => import('./pages/ObsSourcesPage.vue'), meta: { title: 'OBS sources' } },
     // Browser sources for OBS: transparent, no site chrome or starfield.
     ...OVERLAYS.flatMap((o) => (o.page ? [{ path: o.path, component: o.page, meta: { title: o.name } }] : [])),
