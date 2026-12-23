@@ -83,18 +83,17 @@ async function ask(account: Account, path: string, init?: RequestInit): Promise<
   let res: Response
   try {
     res = await account.request(`/v2/permissions${path}`, init)
-  } catch (e) {
-    if (init?.signal?.aborted) throw e
+  } catch {
     throw new Error("Couldn't reach the sign-in service. Try again.")
   }
   if (!res.ok) throw new RefusedError((await res.json().catch(() => null))?.code ?? '', res.status)
   return res
 }
 
-export const loadPermissions = async (account: Account, signal?: AbortSignal): Promise<Permissions> => (await ask(account, '', { signal })).json()
+export const loadPermissions = async (account: Account): Promise<Permissions> => (await ask(account, '')).json()
 
-export const loadChanges = async (account: Account, cursor: string | null, signal?: AbortSignal): Promise<{ items: Change[]; next_cursor: string | null }> =>
-  (await ask(account, `/log?${new URLSearchParams({ limit: '20', ...(cursor ? { cursor } : {}) })}`, { signal })).json()
+export const loadChanges = async (account: Account, cursor: string | null): Promise<{ items: Change[]; next_cursor: string | null }> =>
+  (await ask(account, `/log?${new URLSearchParams({ limit: '20', ...(cursor ? { cursor } : {}) })}`)).json()
 
 export async function savePerson(account: Account, service: string, id: string, person: Held & { login: string }): Promise<void> {
   await ask(account, `/${encodeURIComponent(service)}/${id}`, {

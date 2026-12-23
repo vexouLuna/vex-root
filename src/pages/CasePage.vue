@@ -5,7 +5,7 @@
 // they have a colour of their own. Unset pictures are placeholders. The controls strip along the bottom is cropped.
 import { VxButton, VxPlaceholder } from '@vex/ui'
 import { computed, nextTick, ref } from 'vue'
-import OverlayControls from '@/components/OverlayControls.vue'
+import DrawControls from '@/components/DrawControls.vue'
 import { useBrowserSource } from '@/lib/browserSource'
 import type { OverlayOption } from '@/lib/overlays'
 import { shares, tierOf, weightedPick } from '@/lib/random'
@@ -16,7 +16,7 @@ const REEL = 60 // items on the strip
 const WINNER = 52 // where the pick sits on it, with a few after it so the strip doesn't end at the marker
 
 const { values, error, fileSrc } = useOverlayValues('case')
-const { settings, active, result, busy, removed, canRemove, draw, remove, reset } = useDraw(values, fileSrc)
+const { settings, active, picked, busy, removed, canRemove, draw, remove, reset } = useDraw(values, fileSrc)
 const caseImage = computed(() => fileSrc((values.value?.img as string | undefined) ?? ''))
 /** Pictures that didn't load (deleted since, or a dead link): drawn as placeholders. */
 const failed = ref(new Set<string>())
@@ -54,8 +54,6 @@ async function open(): Promise<void> {
   offset.value = WINNER * card.value + card.value / 2 - window.innerWidth / 2 + jitter
 }
 
-const picked = computed(() => (result.value >= 0 ? active.value[result.value] : undefined))
-
 useBrowserSource()
 </script>
 
@@ -90,12 +88,20 @@ useBrowserSource()
       <p v-if="picked" class="result" role="status" :style="{ '--tier': colorOf.get(picked) }">{{ picked.name }}</p>
     </template>
   </div>
-  <OverlayControls v-if="settings">
-    <VxButton size="sm" variant="primary" :disabled="busy || !active.length" @click="open">{{ picked ? 'Open again' : 'Open' }}</VxButton>
-    <VxButton v-if="canRemove" size="sm" @click="remove">Remove “{{ picked?.name }}”</VxButton>
-    <VxButton v-if="removed" size="sm" :disabled="busy" @click="reset">Reset ({{ removed }} out)</VxButton>
+  <DrawControls
+    v-if="settings"
+    :label="picked ? 'Open again' : 'Open'"
+    :disabled="busy || !active.length"
+    :busy="busy"
+    :removed="removed"
+    :can-remove="canRemove"
+    :picked="picked?.name"
+    @draw="open"
+    @remove="remove"
+    @reset="reset"
+  >
     <VxButton v-if="opened" size="sm" variant="ghost" :disabled="busy" @click="opened = false">Show the case</VxButton>
-  </OverlayControls>
+  </DrawControls>
 </template>
 
 <style scoped>

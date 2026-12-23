@@ -4,7 +4,7 @@ import { VxButton, VxInput, VxSelect } from '@vex/ui'
 import { useAccount } from '@vex/ui/account'
 import { computed, ref } from 'vue'
 import { useFiles } from '@/lib/files'
-import { fileUrl, isFileRef } from '@/lib/overlays'
+import { FILE_ID, fileUrl, isFileRef } from '@/lib/overlays'
 
 const props = defineProps<{ accept: 'image' | 'audio'; id?: string; label?: string }>()
 const model = defineModel<string>({ required: true })
@@ -16,7 +16,7 @@ const mine = computed(() => files.list.value.filter((f) => f.content_type.starts
 const isUpload = computed(() => mine.value.some((f) => f.id === model.value))
 const NONE = '-'
 const URL_PICK = 'url'
-const pasting = ref(!!model.value && !isUpload.value && !/^[A-Za-z0-9_-]{16,64}$/.test(model.value))
+const pasting = ref(!!model.value && !isUpload.value && !FILE_ID.test(model.value))
 const choices = computed(() => [
   { value: NONE, label: props.accept === 'image' ? 'No image' : 'No sound' },
   ...mine.value.map((f) => ({ value: f.id, label: f.name })),

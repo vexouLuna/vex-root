@@ -148,7 +148,7 @@ export const OVERLAYS: OverlayDef[] = [
   },
 ]
 
-const FILE_ID = /^[A-Za-z0-9_-]{16,64}$/
+export const FILE_ID = /^[A-Za-z0-9_-]{16,64}$/
 const COLOR = /^#[0-9a-f]{6}$/i
 
 /** A file setting holds a vex-auth upload's id or an https URL to a file somewhere else. */
