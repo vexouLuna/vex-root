@@ -8,6 +8,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import alarmUrl from '@/assets/alarm.mp3'
 import OverlayControls from '@/components/OverlayControls.vue'
 import { useBrowserSource } from '@/lib/browserSource'
+import { playSound } from '@/lib/sound'
 import { useOverlayValues } from '@/lib/useOverlay'
 
 // Its settings are declared in lib/overlays, which also builds the form and the link.
@@ -43,11 +44,7 @@ function run(): void {
   flip = !flip
   shown.value = flip ? '⠀🔔' : '🔔⠀'
   if (!audio) {
-    audio = new Audio(fileSrc(settings.value.sound) || alarmUrl)
-    audio.volume = settings.value.vol / 100
-    audio.loop = true
-    // OBS allows autoplay; a normal browser tab may block it until the page is clicked.
-    audio.play().catch(() => {})
+    audio = playSound(fileSrc(settings.value.sound) || alarmUrl, settings.value.vol, true)
   }
 }
 

@@ -2,9 +2,8 @@
 // OBS browser source: /obs_sources/wheel?p=<preset id> (or the settings in the link).
 // Transparent, no site chrome. A wheel with a slice per option, as big as its weight; Spin turns it for the spin
 // time give or take the jitter and stops on a weighted pick. The controls strip along the bottom is cropped off.
-import { VxButton } from '@vex/ui'
 import { computed, ref } from 'vue'
-import OverlayControls from '@/components/OverlayControls.vue'
+import DrawControls from '@/components/DrawControls.vue'
 import { useBrowserSource } from '@/lib/browserSource'
 import { slices, wheelStop } from '@/lib/random'
 import { useDraw } from '@/lib/useDraw'
@@ -13,7 +12,7 @@ import { useOverlayValues } from '@/lib/useOverlay'
 const PALETTE = ['#8b7cff', '#ff6b9a', '#3ec7c2', '#ffb347', '#6aa8ff', '#b56cff', '#5fd38d', '#ff7a59']
 
 const { values, error, fileSrc } = useOverlayValues('wheel')
-const { settings, active, result, busy, removed, canRemove, draw, remove, reset } = useDraw(values, fileSrc)
+const { settings, active, picked, busy, removed, canRemove, draw, remove, reset } = useDraw(values, fileSrc)
 
 const rotation = ref(0)
 const seconds = ref(0)
@@ -53,8 +52,6 @@ function spin(): void {
   rotation.value = wheelStop(active.value, d.index, rotation.value)
 }
 
-const picked = computed(() => (result.value >= 0 ? active.value[result.value] : undefined))
-
 useBrowserSource()
 </script>
 
@@ -84,11 +81,18 @@ useBrowserSource()
     </svg>
     <p v-if="picked" class="result" role="status">{{ picked.name }}</p>
   </div>
-  <OverlayControls v-if="settings">
-    <VxButton size="sm" variant="primary" :disabled="busy || !active.length" @click="spin">{{ picked ? 'Spin again' : 'Spin' }}</VxButton>
-    <VxButton v-if="canRemove" size="sm" @click="remove">Remove “{{ picked?.name }}”</VxButton>
-    <VxButton v-if="removed" size="sm" :disabled="busy" @click="reset">Reset ({{ removed }} out)</VxButton>
-  </OverlayControls>
+  <DrawControls
+    v-if="settings"
+    :label="picked ? 'Spin again' : 'Spin'"
+    :disabled="busy || !active.length"
+    :busy="busy"
+    :removed="removed"
+    :can-remove="canRemove"
+    :picked="picked?.name"
+    @draw="spin"
+    @remove="remove"
+    @reset="reset"
+  />
 </template>
 
 <style scoped>

@@ -3,6 +3,7 @@
 import { computed, onUnmounted, ref, watch, type Ref } from 'vue'
 import type { OverlayOption, OverlayValues } from './overlays'
 import { spinSeconds, weightedPick } from './random'
+import { playSound } from './sound'
 
 export interface RandomSettings {
   o: OverlayOption[]
@@ -20,6 +21,7 @@ export function useDraw(values: Ref<OverlayValues | null>, fileSrc: (ref: string
   const active = ref<OverlayOption[]>([])
   /** The last result's index in `active`, -1 before the first or after a Remove. */
   const result = ref(-1)
+  const picked = computed(() => (result.value >= 0 ? active.value[result.value] : undefined))
   const busy = ref(false)
   const removed = ref(0)
 
@@ -39,12 +41,7 @@ export function useDraw(values: Ref<OverlayValues | null>, fileSrc: (ref: string
   function sound(ref: string, loop = false): HTMLAudioElement | undefined {
     const src = ref && fileSrc(ref)
     if (!src || !settings.value) return undefined
-    const audio = new Audio(src)
-    audio.volume = settings.value.vol / 100
-    audio.loop = loop
-    // OBS allows autoplay; a normal browser tab may block it until the page is clicked.
-    audio.play().catch(() => {})
-    return audio
+    return playSound(src, settings.value.vol, loop)
   }
 
   /** Starts a draw: the option it lands on and how long to animate, or null when busy or nothing can come up. */
@@ -88,5 +85,5 @@ export function useDraw(values: Ref<OverlayValues | null>, fileSrc: (ref: string
   })
 
   const canRemove = computed(() => !!settings.value?.rm && !busy.value && result.value >= 0)
-  return { settings, active, result, busy, removed, canRemove, draw, remove, reset: () => reset() }
+  return { settings, active, result, picked, busy, removed, canRemove, draw, remove, reset: () => reset() }
 }
